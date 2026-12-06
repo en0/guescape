@@ -68,6 +68,41 @@ func (e removeFlagEffectBlock) toDomain() (game.Effect, error) {
 	return game.RemoveFlagEffect{Flag: id}, err
 }
 
+// setObjectEffectBlock
+
+type setObjectEffectBlock struct {
+	ObjectId	string	`hcl:"object_id"`
+	Visible		*bool	`hcl:"visible"`
+	Targetable	*bool	`hcl:"targetable"`
+	Carriable	*bool	`hcl:"carriable"`
+	ZoneId	    *string	`hcl:"zone_id"`
+}
+func (setObjectEffectBlock) isEffect() { }
+
+func (e setObjectEffectBlock) toDomain() (game.Effect, error) {
+	var errs []error
+	oid, err := game.NewIdentity(e.ObjectId)
+	if err != nil {errs = append(errs, err)}
+	eff := game.SetObjectEffect{
+		ObjectId: oid,
+	}
+	if e.Carriable != nil {
+		eff.Carriable = e.Carriable
+	}
+	if e.Targetable != nil {
+		eff.Targetable = e.Targetable
+	}
+	if e.Visible != nil {
+		eff.Visible = e.Visible
+	}
+	if e.ZoneId != nil {
+		zid, err := game.NewIdentity(*e.ZoneId)
+		if err != nil {errs = append(errs, err)}
+		eff.ZoneId = new(zid)
+	}
+	return eff, errors.Join(errs...)
+}
+
 // objectStateEffectBlock
 
 type objectStateEffectBlock struct {
@@ -227,6 +262,30 @@ func (e setModeStateEffectBlock) toDomain() (game.Effect, error) {
 		State: sid,
 		Value: e.Value,
 	}, errors.Join(errs...)
+}
+
+// setModeEffectBlock
+
+type setModeEffectBlock struct {
+	ModeId string `hcl:"mode_id"`
+	Prompt *string `hcl:"prompt"`
+}
+
+func (setModeEffectBlock) isEffect() {}
+
+func (e setModeEffectBlock) toDomain() (game.Effect, error) {
+	var errs []error
+	mid, err := game.NewIdentity(e.ModeId)
+	if err != nil {
+		errs = append(errs, err)
+	}
+	eff := game.SetModeEffect{
+		ModeId: mid,
+	}
+	if e.Prompt != nil {
+		eff.Prompt = e.Prompt
+	}
+	return eff, errors.Join(errs...)
 }
 
 // SetModePromptEffectBlock

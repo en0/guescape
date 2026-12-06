@@ -83,6 +83,19 @@ game {
     }
   }
 
+  object "picture" {
+    zone_id = "zone-two"
+    desc = "a picture of a void"
+    action "use" {
+      rule {
+        effect "set_mode" {
+          mode_id = "mode-one"
+          prompt = "FOO"
+        }
+      }
+    }
+  }
+
   object "button" {
     zone_id = "zone-two"
     desc = "it's a button"
@@ -117,9 +130,9 @@ game {
         effect "say" {
           text = "there is a brass-key in the drawer"
         }
-        effect "object_targetable" {
+        effect "set_object" {
           object_id = "brass-key"
-          value = true
+          targetable = true
         }
       }
     }

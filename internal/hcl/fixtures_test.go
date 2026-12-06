@@ -21,6 +21,17 @@ func withWorldObjects(objs ...objectBlock) testOptions[worldBlock] {
 	return func(wb *worldBlock) {wb.Objects = append(wb.Objects, objs...)}
 }
 
+func withWorldModes(modes ...modeBlock) testOptions[worldBlock] {
+	return func(wb *worldBlock) {wb.Modes = append(wb.Modes, modes...)}
+}
+
+func testModeBlock(t *testing.T, modeId string) modeBlock {
+	t.Helper()
+	return modeBlock{
+		Id: modeId,
+	}
+}
+
 func testWorldBlock(t *testing.T, startZoneId string, desc string, opts ...testOptions[worldBlock]) worldBlock {
 	t.Helper()
 	return applyTestOptions(worldBlock{

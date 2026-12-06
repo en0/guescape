@@ -135,6 +135,10 @@ func loadEffect(b effectBlock) (effect, hcl.Diagnostics) {
 		var v objectStateEffectBlock
 		d := gohcl.DecodeBody(b.Body, nil, &v)
 		return v, d
+	case "set_object":
+		var v setObjectEffectBlock
+		d := gohcl.DecodeBody(b.Body, nil, &v)
+		return v, d
 	case "object_targetable":
 		var v objectTargetableEffectBlock
 		d := gohcl.DecodeBody(b.Body, nil, &v)
@@ -177,6 +181,10 @@ func loadEffect(b effectBlock) (effect, hcl.Diagnostics) {
 		return v, d
 	case "set_mode_state":
 		var v setModeStateEffectBlock
+		d := gohcl.DecodeBody(b.Body, nil, &v)
+		return v, d
+	case "set_mode":
+		var v setModeEffectBlock
 		d := gohcl.DecodeBody(b.Body, nil, &v)
 		return v, d
 	case "set_mode_prompt":

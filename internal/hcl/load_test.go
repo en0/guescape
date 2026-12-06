@@ -66,14 +66,37 @@ func TestDecodeWorld(t *testing.T) {
 								object_id = "object-one"
 								value = true
 							}
+							effect "set_object" {
+								object_id = "object-one"
+								carriable = true
+							}
+							effect "set_object" {
+								object_id = "object-one"
+								visible = true
+								targetable = false
+								carriable = true
+								zone_id = "zone-one"
+							}
+							effect "set_mode" {
+								mode_id = "mode-one"
+								prompt = "prompt-one"
+							}
+							effect "set_mode" {
+								mode_id = "mode-one"
+							}
 						}
 					}
+				}
+				mode "mode-one" {
 				}
 			}`),
 			expect: testWorldBlock(t, "zone-one", "world-one",
 				withWorldZones(
 					testZoneBlock(t, "zone-one", withZoneExit(exitToZoneTwo)),
 					testZoneBlock(t, "zone-two"),
+				),
+				withWorldModes(
+					testModeBlock(t, "mode-one"),
 				),
 				withWorldObjects(
 					testObjectBlock(t, "object-one", "zone-one",
@@ -88,6 +111,16 @@ func TestDecodeWorld(t *testing.T) {
 									withRuleEffects(t,
 										sayEffectBlock{"say-one"},
 										objectCarriableEffectBlock{ObjectId: "object-one", Carriable: true},
+										setObjectEffectBlock{ObjectId: "object-one", Carriable: new(true)},
+										setObjectEffectBlock{
+											ObjectId: "object-one",
+											Visible: new(true),
+											Targetable: new(false),
+											Carriable: new(true),
+											ZoneId: new("zone-one"),
+										},
+										setModeEffectBlock{ModeId: "mode-one", Prompt: new("prompt-one")},
+										setModeEffectBlock{ModeId: "mode-one"},
 									),
 									withRuleConditions(t,
 										testWhenBlock(t,
