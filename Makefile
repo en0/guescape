@@ -5,11 +5,9 @@ tests:
 	@go test ./...
 
 watch-tests:
-	@go test ./...
-	@while inotifywait -r -e close_write --include '\.go$$' . 2>/dev/null; \
-	do \
-		echo ""; \
-		go test ./...; \
+	@while true; do \
+		find . -name '*.go' | entr -d -c go test ./...; \
+		[ $$? -eq 2 ] || break; \
 	done
 
 build-release:

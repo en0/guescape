@@ -45,7 +45,7 @@ func TestDecodeWorld(t *testing.T) {
 					visible = false
 					targetable = false
 					carriable = true
-					states = {
+					state = {
 						"state-one" = "state-one"
 					}
 					action "examine" {
@@ -107,7 +107,7 @@ func TestDecodeWorld(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			actual, err := decodeWorld(mustParse(t, tt.hcl), testLuaCompiler())
-			if err != nil {t.Fatalf("%v", err)}
+			if err != nil {t.Fatalf("err %v", err)}
 			if !reflect.DeepEqual(actual, tt.expect) {
 				t.Fatalf("LoadWorld() -> %v, want %v", actual, tt.expect)
 			}

@@ -25,6 +25,8 @@ func Apply(ws WorldState, ef Effect) (WorldState, error){
 		ws = applyRemoveFlagEffect(ws, e)
 	case SetObjectStateEffect:
 		ws, err = applyObjectStateEffect(ws, e)
+	case SetObjectEffect:
+		ws, err = applySetObjectEffect(ws, e)
 	case ObjectVisibleEffect:
 		ws, err = applyObjectVisibleEffect(ws, e)
 	case ObjectTargetableEffect:
@@ -41,6 +43,8 @@ func Apply(ws WorldState, ef Effect) (WorldState, error){
 		ws, err = applySetModeStateEffect(ws, e)
 	case SetModePromptEffect:
 		ws, err = applySetModePromptEffect(ws, e)
+	case SetModeEffect:
+		ws, err = applySetModeEffect(ws, e)
 	}
 	if err != nil {return WorldState{}, err}
 	return ws, nil
@@ -71,6 +75,26 @@ func applyObjectStateEffect(ws WorldState, e SetObjectStateEffect) (WorldState, 
 			return ws, nil
 		}
 		return WorldState{}, fmt.Errorf("%w: %v", errEffectObjectStateNotFound, e.StateId)
+	}
+	return WorldState{}, fmt.Errorf("%w: %v", errEffectObjectNotFound, e.ObjectId)
+}
+
+func applySetObjectEffect(ws WorldState, e SetObjectEffect) (WorldState, error) {
+	if updateObject(&ws, e.ObjectId, func(o *Object) {
+		if e.Carriable != nil {
+			o.carriable = *e.Carriable
+		}
+		if e.Targetable != nil {
+			o.targetable = *e.Targetable
+		}
+		if e.Visible != nil {
+			o.visible = *e.Visible
+		}
+		if e.ZoneId != nil {
+			o.zoneId = *e.ZoneId
+		}
+	}) {
+		return ws, nil
 	}
 	return WorldState{}, fmt.Errorf("%w: %v", errEffectObjectNotFound, e.ObjectId)
 }
@@ -140,6 +164,19 @@ func applySetModePromptEffect(ws WorldState, e SetModePromptEffect) (WorldState,
 	if i > -1 {
 		modes := slices.Clone(ws.modes)
 		modes[i].prompt = e.Value
+		ws.modes = modes
+		return ws, nil
+	}
+	return WorldState{}, fmt.Errorf("%w, %v", errEffectModeNotFound, e.ModeId)
+}
+
+func applySetModeEffect(ws WorldState, e SetModeEffect) (WorldState, error) {
+	i := slices.IndexFunc(ws.modes, func(m Mode) bool {return m.id == e.ModeId})
+	if i > -1 {
+		modes := slices.Clone(ws.modes)
+		if e.Prompt != nil {
+			modes[i].prompt = *e.Prompt
+		}
 		ws.modes = modes
 		return ws, nil
 	}

@@ -52,7 +52,7 @@ make build-release
 make tests
 ```
 
-Re-run tests automatically on file changes (requires `inotifywait`):
+Re-run tests automatically on file changes (requires `entr`):
 
 ```
 make watch-tests

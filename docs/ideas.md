@@ -267,7 +267,7 @@ Out of scope:
 A mode has only one built-in field an effect can change: `prompt`. (`id` is identity and `script`
 is compiled at load.) Apply the same shape to modes:
 
-- Rename the existing `SetModeEffect` (switch the active mode) to `ActivateModeEffect`. It changes
+- DONE: Rename the existing `SetModeEffect` (switch the active mode) to `ActivateModeEffect`. It changes
   which mode is active in the world, not a mode's fields. `ClearModeEffect` is unchanged.
 - Reuse the name `SetModeEffect` for editing a mode's built-in fields, mirroring `SetObjectEffect`:
 
@@ -280,39 +280,3 @@ type SetModeEffect struct {
 
 This replaces `SetModePromptEffect`. It has one field today, so the pointer is not buying anything
 yet, but it keeps the two effects parallel and leaves room for more fields.
-
-#### State: rename object "properties"
-
-Modes call their designer-declared values "state"; objects call theirs "properties". They have the
-same contract (declared up front, must exist to be set or read, string valued), so use one term.
-Rename object properties to "state":
-
-- `ObjectPropertyEffect` becomes `SetObjectStateEffect`.
-- `SetModeStateEffect` keeps its name, so the pair is `SetObjectState` / `SetModeState`.
-- Condition groups are affected too. In the domain: `PropertyCondition` becomes `StateCondition`,
-  `NewPropertyCondition` becomes `NewStateCondition`, `ConditionGroup.properties` becomes `states`,
-  and `NewConditionGroup`'s `propertyConditions` parameter is renamed. In HCL: the `property "x" {
-  value = ... }` condition block inside `when` becomes `state "x" { value = ... }`, along with the
-  `property` block tag in `rule_block.go` and `propertyConditionBlock`. Validation of condition
-  groups (`errPropertyConditionPropertyNotFound`) is renamed to match.
-- Also renamed: the HCL `properties = { ... }` attribute on objects, the `effect "property"` block
-  and its `property_id` attribute, and the object's `properties` map and `property()` accessors.
-- "Field" then means only the engine's built-in attributes (`SetObjectEffect`, `SetModeEffect`),
-  and "state" means only designer-declared values. That removes the old property/field ambiguity.
-
-This also needs the Lua API brought into line. Today it is inconsistent: `getState` and `setState`
-act on the current mode implicitly, while `getProperty` and `setProperty` take an object id. Names
-and signatures to decide, for example `getObjectState(objectId, stateId)` and
-`setObjectState(objectId, stateId, value)` alongside `getModeState(stateId)` and
-`setModeState(stateId, value)`.
-
-This is a breaking change to world files (HCL) and to existing Lua scripts. Property references
-are spread widely across the code and tests (a quick count found about 186 mentions of
-"property"/"properties" in `internal/`, in 22 files).
-
-**open question** Lua naming. Should the mode functions keep their implicit "current mode" and
-become `getModeState`/`setModeState`, or should they take a mode id like the object ones? The
-current implicit form only works from inside a mode script.
-
-**open question** Does the rename need a deprecation path for `property` in HCL, or is a clean
-break acceptable at this stage?

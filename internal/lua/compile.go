@@ -243,7 +243,7 @@ func lgSetVisibility(effects *[]game.Effect) lua.LGFunction {
 			l.RaiseError("setVisibility: invalid identity %q: %v", lv1, err)
 			return 0
 		}
-		e := game.ObjectVisibleEffect{ObjectId: id, Visible: lv2}
+		e := game.SetObjectEffect{ObjectId: id, Visible: new(lv2)}
 		*effects = append(*effects, e)
 		return 0
 	}
@@ -258,7 +258,7 @@ func lgSetTargetable(effects *[]game.Effect) lua.LGFunction {
 			l.RaiseError("setTargetable: invalid identity %q: %v", lv1, err)
 			return 0
 		}
-		e := game.ObjectTargetableEffect{ObjectId: id, Targetable: lv2}
+		e := game.SetObjectEffect{ObjectId: id, Targetable: new(lv2)}
 		*effects = append(*effects, e)
 		return 0
 	}
@@ -273,7 +273,7 @@ func lgSetCarriable(effects *[]game.Effect) lua.LGFunction {
 			l.RaiseError("setCarriable: invalid identity %q: %v", lv1, err)
 			return 0
 		}
-		e := game.ObjectCarriableEffect{ObjectId: id, Carriable: lv2}
+		e := game.SetObjectEffect{ObjectId: id, Carriable: new(lv2)}
 		*effects = append(*effects, e)
 		return 0
 	}
@@ -293,7 +293,7 @@ func lgSetObjectLocation(effects *[]game.Effect) lua.LGFunction {
 			l.RaiseError("setObjectLocation: invalid identity %q: %v", lv2, err)
 			return 0
 		}
-		e := game.ObjectLocationEffect{ObjectId: oid, ZoneId: zid}
+		e := game.SetObjectEffect{ObjectId: oid, ZoneId: new(zid)}
 		*effects = append(*effects, e)
 		return 0
 	}
@@ -357,7 +357,7 @@ func lgSetModeState(ctx game.ScriptContext, effects *[]game.Effect) lua.LGFuncti
 func lgSetPrompt(ctx game.ScriptContext, effects *[]game.Effect) lua.LGFunction {
 	return func(l *lua.LState) int {
 		lv := l.ToString(1)
-		e := game.SetModePromptEffect{ModeId: ctx.CurrentModeId(), Value: lv}
+		e := game.SetModeEffect{ModeId: ctx.CurrentModeId(), Prompt: new(lv)}
 		*effects = append(*effects, e)
 		return 0
 	}

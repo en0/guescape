@@ -244,6 +244,47 @@ func TestValidateEffects(t *testing.T) {
 			},
 		},
 
+		// SetObjectEffect tests
+		{
+			name: "object-effect-object-must-exist",
+			err: errObjectEffectObjectNotFound,
+			state: WorldState{
+				zones: []Zone{testZone(t, "zone-one")},
+				objects: []Object{
+					testObject(
+						t, "obj-one", "zone-one",
+						testWithObjectAction(VerbUse,
+							testRule(t, []Effect{
+								SetObjectEffect{
+									ObjectId: testIdentity(t, "obj-no-exist"),
+								},
+							}),
+						),
+					),
+				},
+			},
+		},
+		{
+			name: "object-effect-zone-must-exist",
+			err: errObjectEffectZoneNotFound,
+			state: WorldState{
+				zones: []Zone{testZone(t, "zone-one")},
+				objects: []Object{
+					testObject(
+						t, "obj-one", "zone-one",
+						testWithObjectAction(VerbUse,
+							testRule(t, []Effect{
+								SetObjectEffect{
+									ObjectId: testIdentity(t, "obj-one"),
+									ZoneId: new(testIdentity(t, "zone-no-exist")),
+								},
+							}),
+						),
+					),
+				},
+			},
+		},
+
 		// ObjectStateEffect Tests
 		{
 			name: "object-state-effect-object-must-exist",
@@ -292,7 +333,7 @@ func TestValidateEffects(t *testing.T) {
 
 		{
 			name: "activate-mode-effect-mode-must-exist",
-			err: errModeEffectModeNotFound,
+			err: errActivateModeEffectModeNotFound,
 			state: WorldState{
 				zones: []Zone{testZone(t, "zone-one")},
 				objects: []Object{
@@ -378,6 +419,30 @@ func TestValidateEffects(t *testing.T) {
 				},
 			},
 		},
+
+		// SetModeEffect
+
+		{
+			name: "set-mode-prompt-effect-mode-must-exist",
+			err: errModeEffectModeNotFound,
+			state: WorldState{
+				zones: []Zone{testZone(t, "zone-one")},
+				objects: []Object{
+					testObject(
+						t, "obj-one", "zone-one",
+						testWithObjectAction(VerbUse,
+							testRule(t, []Effect{
+								SetModeEffect{
+									ModeId: testIdentity(t, "mode-no-exist"),
+									Prompt: new("prompt-value"),
+								},
+							}),
+						),
+					),
+				},
+			},
+		},
+
 	})
 }
 

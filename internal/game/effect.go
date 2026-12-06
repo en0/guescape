@@ -45,6 +45,7 @@ type SetObjectStateEffect struct {
 func (SetObjectStateEffect) isEffect() {}
 
 // ObjectVisibleEffect sets whether an object is visible.
+// TODO: Remove This Thing
 type ObjectVisibleEffect struct {
 	// ObjectId is the target object.
 	ObjectId 	Identity
@@ -54,6 +55,7 @@ type ObjectVisibleEffect struct {
 func (ObjectVisibleEffect) isEffect() {}
 
 // ObjectTargetableEffect sets whether an object can be targeted.
+// TODO: Remove This Thing
 type ObjectTargetableEffect struct {
 	// ObjectId is the target object.
 	ObjectId 	Identity
@@ -63,6 +65,7 @@ type ObjectTargetableEffect struct {
 func (ObjectTargetableEffect) isEffect() {}
 
 // ObjectCarriableEffect sets whether an object can be picked up
+// TODO: Remove This Thing
 type ObjectCarriableEffect struct {
 	ObjectId Identity
 	Carriable bool
@@ -70,6 +73,7 @@ type ObjectCarriableEffect struct {
 func (ObjectCarriableEffect) isEffect() {}
 
 // ObjectLocationEffect moves an object to a zone.
+// TODO: Remove This Thing
 type ObjectLocationEffect struct {
 	// ObjectId is the object to move.
 	ObjectId 	Identity
@@ -77,6 +81,21 @@ type ObjectLocationEffect struct {
 	ZoneId 		Identity
 }
 func (ObjectLocationEffect) isEffect() {}
+
+// Set object properties
+type SetObjectEffect struct {
+	// ObjectId is the object to affect.
+	ObjectId 	Identity
+	// Optional: Visible is the visibility to set.
+	Visible		*bool
+	// Optional: Targetable is the targetability to set.
+	Targetable	*bool
+	// Optional: Carriable is the carriability to set.
+	Carriable	*bool
+	// Optional: ZoneId is the destination zone. Can be InventoryZone
+	ZoneId	*Identity
+}
+func (SetObjectEffect) isEffect() {}
 
 // EndGameEffect ends the game.
 type EndGameEffect struct {
@@ -110,6 +129,7 @@ type SetModeStateEffect struct {
 func (SetModeStateEffect) isEffect() {}
 
 // Set a mode prompt
+// TODO: Remove This Thing
 type SetModePromptEffect struct {
 	// The mode to set
 	ModeId Identity
@@ -117,3 +137,12 @@ type SetModePromptEffect struct {
 	Value string
 }
 func (SetModePromptEffect) isEffect() {}
+
+// Set mode properties
+type SetModeEffect struct {
+	// The mode to set
+	ModeId Identity
+	// Optional: A new value for Prompt.
+	Prompt *string
+}
+func (SetModeEffect) isEffect() {}

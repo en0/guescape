@@ -186,9 +186,9 @@ func TestRunLua(t *testing.T) {
 			name: "set-visibility-effect",
 			lua: `setVisibility("obj-one", true)`,
 			expectEffects: []game.Effect{
-				game.ObjectVisibleEffect{
+				game.SetObjectEffect{
 					ObjectId: testIdentity(t, "obj-one"),
-					Visible: true,
+					Visible: new(true),
 				},
 			},
 		},
@@ -196,9 +196,9 @@ func TestRunLua(t *testing.T) {
 			name: "set-targetable-effect",
 			lua: `setTargetable("obj-one", true)`,
 			expectEffects: []game.Effect{
-				game.ObjectTargetableEffect{
+				game.SetObjectEffect{
 					ObjectId: testIdentity(t, "obj-one"),
-					Targetable: true,
+					Targetable: new(true),
 				},
 			},
 		},
@@ -206,9 +206,9 @@ func TestRunLua(t *testing.T) {
 			name: "set-carriable-effect",
 			lua: `setCarriable("obj-one", true)`,
 			expectEffects: []game.Effect{
-				game.ObjectCarriableEffect{
+				game.SetObjectEffect{
 					ObjectId: testIdentity(t, "obj-one"),
-					Carriable: true,
+					Carriable: new(true),
 				},
 			},
 		},
@@ -216,9 +216,9 @@ func TestRunLua(t *testing.T) {
 			name: "set-object-location-effect",
 			lua: `setObjectLocation("obj-one", "zone-one")`,
 			expectEffects: []game.Effect{
-				game.ObjectLocationEffect{
+				game.SetObjectEffect{
 					ObjectId: testIdentity(t, "obj-one"),
-					ZoneId: testIdentity(t, "zone-one"),
+					ZoneId: new(testIdentity(t, "zone-one")),
 				},
 			},
 		},
@@ -269,9 +269,9 @@ func TestRunLua(t *testing.T) {
 				currentModeId: testIdentity(t, "mode-one"),
 			},
 			expectEffects: []game.Effect{
-				game.SetModePromptEffect{
+				game.SetModeEffect{
 					ModeId: testIdentity(t, "mode-one"),
-					Value: "mode-one-value",
+					Prompt: new("mode-one-value"),
 				},
 			},
 		},
@@ -328,7 +328,9 @@ func TestRunLua(t *testing.T) {
 					"ctx: got %v, wanted %v",
 					ctx, tt.ctxSpy)
 			}
-			if !slices.Equal(actual, tt.expectEffects) {
+			if !slices.EqualFunc(actual, tt.expectEffects, func(a, b game.Effect) bool {
+				return reflect.DeepEqual(a, b)
+			}) {
 				t.Fatalf(
 					"s.Run(%#v) eff= %v, wants %v",
 					tt.args, actual, tt.expectEffects)

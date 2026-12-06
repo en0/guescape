@@ -11,16 +11,19 @@ var errObjectLocationEffectObjectNotFound = errors.New("object location effect r
 var errObjectTargetableEffectObjectNotFound = errors.New("object targetable effect references an unknown object")
 var errObjectVisibleEffectObjectNotFound = errors.New("object visible effect references an unknown object")
 var errObjectCarriableEffectObjectNotFound = errors.New("object carriable effect references an unknown object")
+var errObjectEffectObjectNotFound = errors.New("object effect references an unknown object")
+var errObjectEffectZoneNotFound = errors.New("object effect references an unknown zone")
 var errObjectStateEffectObjectNotFound = errors.New("object state effect references an unknown object")
 var errObjectStateEffectStateNotFound = errors.New("object state effect references an unknown object state")
 var errObjectStateConditionStateNotFound = errors.New("object state condition references an unknown object state")
 var errUseWithConditionObjectNotFound = errors.New("use with condition references an unknown object")
 var errExitZoneNotFound = errors.New("zone exit references an unknown zone")
 var errStartZoneNotFound = errors.New("start zone references an unknown zone")
-var errModeEffectModeNotFound = errors.New("mode effect references an unknown mode")
+var errActivateModeEffectModeNotFound = errors.New("mode effect references an unknown mode")
 var errModeStateEffectModeNotFound = errors.New("mode state effect references an unknown mode")
 var errModeStateEffectStateNotFound = errors.New("mode state effect references an unknown state")
 var errModePromptEffectModeNotFound = errors.New("mode prompt effect references an unknown mode")
+var errModeEffectModeNotFound = errors.New("mode effect references an unknown mode")
 
 func validateWorldState(ws WorldState) error {
 	var errs []error
@@ -71,6 +74,7 @@ func validateEffects(ws WorldState) []error {
 							})
 						}
 					case ObjectLocationEffect:
+						// TODO: Remove
 						if e.ZoneId != InventoryZoneId && !ws.hasZone(e.ZoneId) {
 							errs = append(errs, ReferenceError{
 								kind: errObjectLocationEffectZoneNotFound,
@@ -86,6 +90,7 @@ func validateEffects(ws WorldState) []error {
 							})
 						}
 					case ObjectTargetableEffect:
+						// TODO: Remove
 						if !ws.hasObject(e.ObjectId) {
 							errs = append(errs, ReferenceError{
 								kind: errObjectTargetableEffectObjectNotFound,
@@ -94,6 +99,7 @@ func validateEffects(ws WorldState) []error {
 							})
 						}
 					case ObjectVisibleEffect:
+						// TODO: Remove
 						if !ws.hasObject(e.ObjectId) {
 							errs = append(errs, ReferenceError{
 								kind: errObjectVisibleEffectObjectNotFound,
@@ -102,11 +108,27 @@ func validateEffects(ws WorldState) []error {
 							})
 						}
 					case ObjectCarriableEffect:
+						// TODO: Remove
 						if !ws.hasObject(e.ObjectId) {
 							errs = append(errs, ReferenceError{
 								kind: errObjectCarriableEffectObjectNotFound,
 								Referrer: o.id,
 								Referent: e.ObjectId,
+							})
+						}
+					case SetObjectEffect:
+						if !ws.hasObject(e.ObjectId) {
+							errs = append(errs, ReferenceError{
+								kind: errObjectEffectObjectNotFound,
+								Referrer: o.id,
+								Referent: e.ObjectId,
+							})
+						}
+						if e.ZoneId != nil && *e.ZoneId != InventoryZoneId && !ws.hasZone(*e.ZoneId) {
+							errs = append(errs, ReferenceError{
+								kind: errObjectEffectZoneNotFound,
+								Referrer: o.id,
+								Referent: *e.ZoneId,
 							})
 						}
 					case SetObjectStateEffect:
@@ -128,7 +150,7 @@ func validateEffects(ws WorldState) []error {
 					case ActivateModeEffect:
 						if !ws.hasMode(e.ModeId) {
 							errs = append(errs, ReferenceError{
-								kind: errModeEffectModeNotFound,
+								kind: errActivateModeEffectModeNotFound,
 								Referrer: o.id,
 								Referent: e.ModeId,
 							})
@@ -150,9 +172,18 @@ func validateEffects(ws WorldState) []error {
 							})
 						}
 					case SetModePromptEffect:
+						// TODO: Remove
 						if !ws.hasMode(e.ModeId) {
 							errs = append(errs, ReferenceError{
 								kind: errModePromptEffectModeNotFound,
+								Referrer: o.id,
+								Referent: e.ModeId,
+							})
+						}
+					case SetModeEffect:
+						if !ws.hasMode(e.ModeId) {
+							errs = append(errs, ReferenceError{
+								kind: errModeEffectModeNotFound,
 								Referrer: o.id,
 								Referent: e.ModeId,
 							})

@@ -185,6 +185,65 @@ func TestApply(t *testing.T) {
 			},
 		},
 		{
+			name: "set-object-effect-targeting-missing-object-is-an-errors",
+			err: errEffectObjectNotFound,
+			ef: SetObjectEffect{
+				ObjectId: testIdentity(t, "obj-no-exists"),
+				ZoneId: new(testIdentity(t, "zone-exists")),
+			},
+		},
+		{
+			name: "set-object-effect-sets-object-carriability",
+			ef: SetObjectEffect{ObjectId: testIdentity(t, "obj-exists"), Carriable: new(false)},
+			check: func(ws WorldState, err error) bool {
+				o, found := ws.object(testIdentity(t, "obj-exists"))
+				if !found { return false }
+				return !o.carriable && o.targetable && o.visible && o.zoneId.value == "zone-one"
+			},
+		},
+		{
+			name: "set-object-effect-sets-object-targetability",
+			ef: SetObjectEffect{ObjectId: testIdentity(t, "obj-exists"), Targetable: new(false)},
+			check: func(ws WorldState, err error) bool {
+				o, found := ws.object(testIdentity(t, "obj-exists"))
+				if !found { return false }
+				return o.carriable && !o.targetable && o.visible && o.zoneId.value == "zone-one"
+			},
+		},
+		{
+			name: "set-object-effect-sets-object-visibility",
+			ef: SetObjectEffect{ObjectId: testIdentity(t, "obj-exists"), Visible: new(false)},
+			check: func(ws WorldState, err error) bool {
+				o, found := ws.object(testIdentity(t, "obj-exists"))
+				if !found { return false }
+				return o.carriable && o.targetable && !o.visible && o.zoneId.value == "zone-one"
+			},
+		},
+		{
+			name: "set-object-effect-sets-object-zone-id",
+			ef: SetObjectEffect{ObjectId: testIdentity(t, "obj-exists"), ZoneId: new(testIdentity(t, "zone-exists"))},
+			check: func(ws WorldState, err error) bool {
+				o, found := ws.object(testIdentity(t, "obj-exists"))
+				if !found { return false }
+				return o.carriable && o.targetable && o.visible && o.zoneId.value == "zone-exists"
+			},
+		},
+		{
+			name: "set-object-effect-sets-multi",
+			ef: SetObjectEffect{
+				ObjectId: testIdentity(t, "obj-exists"),
+				Carriable: new(false),
+				Targetable: new(false),
+				Visible: new(false),
+				ZoneId: new(testIdentity(t, "zone-exists")),
+			},
+			check: func(ws WorldState, err error) bool {
+				o, found := ws.object(testIdentity(t, "obj-exists"))
+				if !found { return false }
+				return !o.carriable && !o.targetable && !o.visible && o.zoneId.value == "zone-exists"
+			},
+		},
+		{
 			name: "set-mode-effect-sets-current-mode-id",
 			ef: ActivateModeEffect{
 				ModeId: testIdentity(t, "mode-two"),
@@ -251,6 +310,26 @@ func TestApply(t *testing.T) {
 			ef: SetModePromptEffect{
 				ModeId: testIdentity(t, "mode-no-exists"),
 				Value: "foo",
+			},
+			err: errEffectModeNotFound,
+		},
+		{
+			name: "set-mode-effect-sets-prompt",
+			ef: SetModeEffect{
+				ModeId: testIdentity(t, "mode-one"),
+				Prompt: new("foo"),
+			},
+			check: func(ws WorldState, err error) bool {
+				m, found := ws.mode(testIdentity(t, "mode-one"))
+				if !found { return false }
+				return m.prompt == "foo"
+			},
+		},
+		{
+			name: "set-mode-effect-returns-error-when-mode-not-present",
+			ef: SetModeEffect{
+				ModeId: testIdentity(t, "mode-no-exists"),
+				Prompt: new("foo"),
 			},
 			err: errEffectModeNotFound,
 		},
