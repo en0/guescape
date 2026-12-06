@@ -3,6 +3,7 @@ package game
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -23,7 +24,9 @@ func runEffectCases(t *testing.T, fn func(WorldState, Action) ([]Effect, error),
 			if !errors.Is(err, tt.expectErr) {
 				t.Errorf("effect types err = %v want %v", err, tt.expectErr)
 			}
-			if !slices.Equal(tt.expect, actual) {
+			if !slices.EqualFunc(tt.expect, actual, func(a, b Effect) bool {
+				return reflect.DeepEqual(a, b)
+			}) {
 				t.Errorf("effect types = %v want %v", actual, tt.expect)
 			}
 		})
@@ -145,9 +148,9 @@ func TestPlanEffects(t *testing.T) {
 				},
 			},
 			action: NewObjectAction(VerbTake, testIdentity(t, "object-one")),
-			expect: []Effect{ObjectLocationEffect{
+			expect: []Effect{SetObjectEffect{
 				ObjectId: testIdentity(t, "object-one"),
-				ZoneId: InventoryZoneId,
+				ZoneId: &InventoryZoneId,
 			}},
 		}, {
 			name: "take-object-not-found",
@@ -189,9 +192,9 @@ func TestPlanEffects(t *testing.T) {
 				},
 			},
 			action: NewObjectAction(VerbDrop, testIdentity(t, "object-one")),
-			expect: []Effect{ObjectLocationEffect{
+			expect: []Effect{SetObjectEffect{
 				ObjectId: testIdentity(t, "object-one"),
-				ZoneId: testIdentity(t, "zone-one"),
+				ZoneId: new(testIdentity(t, "zone-one")),
 			}},
 		}, {
 			name: "drop-object-not-found",

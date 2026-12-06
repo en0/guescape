@@ -27,22 +27,12 @@ func Apply(ws WorldState, ef Effect) (WorldState, error){
 		ws, err = applyObjectStateEffect(ws, e)
 	case SetObjectEffect:
 		ws, err = applySetObjectEffect(ws, e)
-	case ObjectVisibleEffect:
-		ws, err = applyObjectVisibleEffect(ws, e)
-	case ObjectTargetableEffect:
-		ws, err = applyObjectTargetableEffect(ws, e)
-	case ObjectCarriableEffect:
-		ws, err = applyObjectCarriableEffect(ws, e)
-	case ObjectLocationEffect:
-		ws, err = applyObjectLocationEffect(ws, e)
 	case ActivateModeEffect:
 		ws.currentModeId = e.ModeId
 	case ClearModeEffect:
 		ws.currentModeId = Identity{}
 	case SetModeStateEffect:
 		ws, err = applySetModeStateEffect(ws, e)
-	case SetModePromptEffect:
-		ws, err = applySetModePromptEffect(ws, e)
 	case SetModeEffect:
 		ws, err = applySetModeEffect(ws, e)
 	}
@@ -99,42 +89,6 @@ func applySetObjectEffect(ws WorldState, e SetObjectEffect) (WorldState, error) 
 	return WorldState{}, fmt.Errorf("%w: %v", errEffectObjectNotFound, e.ObjectId)
 }
 
-func applyObjectVisibleEffect(ws WorldState, e ObjectVisibleEffect) (WorldState, error) {
-	if updateObject(&ws, e.ObjectId, func(o *Object) {
-		o.visible = e.Visible
-	}) {
-		return ws, nil
-	}
-	return WorldState{}, fmt.Errorf("%w: %v", errEffectObjectNotFound, e.ObjectId)
-}
-
-func applyObjectTargetableEffect(ws WorldState, e ObjectTargetableEffect) (WorldState, error) {
-	if updateObject(&ws, e.ObjectId, func(o *Object) {
-		o.targetable = e.Targetable
-	}) {
-		return ws, nil
-	}
-	return WorldState{}, fmt.Errorf("%w: %v", errEffectObjectNotFound, e.ObjectId)
-}
-
-func applyObjectCarriableEffect(ws WorldState, e ObjectCarriableEffect) (WorldState, error) {
-	if updateObject(&ws, e.ObjectId, func(o *Object) {
-		o.carriable = e.Carriable
-	}) {
-		return ws, nil
-	}
-	return WorldState{}, fmt.Errorf("%w: %v", errEffectObjectNotFound, e.ObjectId)
-}
-
-func applyObjectLocationEffect(ws WorldState, e ObjectLocationEffect) (WorldState, error) {
-	if updateObject(&ws, e.ObjectId, func(o *Object) {
-		o.zoneId = e.ZoneId
-	}) {
-		return ws, nil
-	}
-	return WorldState{}, fmt.Errorf("%w: %v", errEffectObjectNotFound, e.ObjectId)
-}
-
 // Updates an object using a clone-on-write strategy to avoid mutating the WorldState.
 func updateObject(ws *WorldState, id Identity, edit func(*Object)) bool {
 	i := slices.IndexFunc(ws.objects, func(o Object) bool {return o.id == id})
@@ -157,17 +111,6 @@ func applySetModeStateEffect(ws WorldState, e SetModeStateEffect) (WorldState, e
 		return WorldState{}, fmt.Errorf("%w: %v", errEffectStateNotFound, e.State.String())
 	}
 	return WorldState{}, fmt.Errorf("%w: %v", errEffectModeNotFound, e.ModeId)
-}
-
-func applySetModePromptEffect(ws WorldState, e SetModePromptEffect) (WorldState, error) {
-	i := slices.IndexFunc(ws.modes, func(m Mode) bool {return m.id == e.ModeId})
-	if i > -1 {
-		modes := slices.Clone(ws.modes)
-		modes[i].prompt = e.Value
-		ws.modes = modes
-		return ws, nil
-	}
-	return WorldState{}, fmt.Errorf("%w, %v", errEffectModeNotFound, e.ModeId)
 }
 
 func applySetModeEffect(ws WorldState, e SetModeEffect) (WorldState, error) {

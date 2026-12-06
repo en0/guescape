@@ -6,11 +6,6 @@ import (
 
 var errObjectZoneNotFound = errors.New("object references an unknown zone")
 var errCurrentZoneEffectZoneNotFound = errors.New("current zone effect references an unknown zone")
-var errObjectLocationEffectZoneNotFound = errors.New("object location effect references an unknown zone")
-var errObjectLocationEffectObjectNotFound = errors.New("object location effect references an unknown object")
-var errObjectTargetableEffectObjectNotFound = errors.New("object targetable effect references an unknown object")
-var errObjectVisibleEffectObjectNotFound = errors.New("object visible effect references an unknown object")
-var errObjectCarriableEffectObjectNotFound = errors.New("object carriable effect references an unknown object")
 var errObjectEffectObjectNotFound = errors.New("object effect references an unknown object")
 var errObjectEffectZoneNotFound = errors.New("object effect references an unknown zone")
 var errObjectStateEffectObjectNotFound = errors.New("object state effect references an unknown object")
@@ -22,7 +17,6 @@ var errStartZoneNotFound = errors.New("start zone references an unknown zone")
 var errActivateModeEffectModeNotFound = errors.New("mode effect references an unknown mode")
 var errModeStateEffectModeNotFound = errors.New("mode state effect references an unknown mode")
 var errModeStateEffectStateNotFound = errors.New("mode state effect references an unknown state")
-var errModePromptEffectModeNotFound = errors.New("mode prompt effect references an unknown mode")
 var errModeEffectModeNotFound = errors.New("mode effect references an unknown mode")
 
 func validateWorldState(ws WorldState) error {
@@ -71,49 +65,6 @@ func validateEffects(ws WorldState) []error {
 								kind: errCurrentZoneEffectZoneNotFound,
 								Referrer: o.id,
 								Referent: e.ZoneId,
-							})
-						}
-					case ObjectLocationEffect:
-						// TODO: Remove
-						if e.ZoneId != InventoryZoneId && !ws.hasZone(e.ZoneId) {
-							errs = append(errs, ReferenceError{
-								kind: errObjectLocationEffectZoneNotFound,
-								Referrer: o.id,
-								Referent: e.ZoneId,
-							})
-						}
-						if !ws.hasObject(e.ObjectId) {
-							errs = append(errs, ReferenceError{
-								kind: errObjectLocationEffectObjectNotFound,
-								Referrer: o.id,
-								Referent: e.ObjectId,
-							})
-						}
-					case ObjectTargetableEffect:
-						// TODO: Remove
-						if !ws.hasObject(e.ObjectId) {
-							errs = append(errs, ReferenceError{
-								kind: errObjectTargetableEffectObjectNotFound,
-								Referrer: o.id,
-								Referent: e.ObjectId,
-							})
-						}
-					case ObjectVisibleEffect:
-						// TODO: Remove
-						if !ws.hasObject(e.ObjectId) {
-							errs = append(errs, ReferenceError{
-								kind: errObjectVisibleEffectObjectNotFound,
-								Referrer: o.id,
-								Referent: e.ObjectId,
-							})
-						}
-					case ObjectCarriableEffect:
-						// TODO: Remove
-						if !ws.hasObject(e.ObjectId) {
-							errs = append(errs, ReferenceError{
-								kind: errObjectCarriableEffectObjectNotFound,
-								Referrer: o.id,
-								Referent: e.ObjectId,
 							})
 						}
 					case SetObjectEffect:
@@ -169,15 +120,6 @@ func validateEffects(ws WorldState) []error {
 								Referrer: o.id,
 								Scope: e.ModeId,
 								Referent: e.State,
-							})
-						}
-					case SetModePromptEffect:
-						// TODO: Remove
-						if !ws.hasMode(e.ModeId) {
-							errs = append(errs, ReferenceError{
-								kind: errModePromptEffectModeNotFound,
-								Referrer: o.id,
-								Referent: e.ModeId,
 							})
 						}
 					case SetModeEffect:

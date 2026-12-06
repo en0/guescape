@@ -44,44 +44,6 @@ type SetObjectStateEffect struct {
 }
 func (SetObjectStateEffect) isEffect() {}
 
-// ObjectVisibleEffect sets whether an object is visible.
-// TODO: Remove This Thing
-type ObjectVisibleEffect struct {
-	// ObjectId is the target object.
-	ObjectId 	Identity
-	// Visible is the visibility to set.
-	Visible 	bool
-}
-func (ObjectVisibleEffect) isEffect() {}
-
-// ObjectTargetableEffect sets whether an object can be targeted.
-// TODO: Remove This Thing
-type ObjectTargetableEffect struct {
-	// ObjectId is the target object.
-	ObjectId 	Identity
-	// Targetable is the targetability to set.
-	Targetable 	bool
-}
-func (ObjectTargetableEffect) isEffect() {}
-
-// ObjectCarriableEffect sets whether an object can be picked up
-// TODO: Remove This Thing
-type ObjectCarriableEffect struct {
-	ObjectId Identity
-	Carriable bool
-}
-func (ObjectCarriableEffect) isEffect() {}
-
-// ObjectLocationEffect moves an object to a zone.
-// TODO: Remove This Thing
-type ObjectLocationEffect struct {
-	// ObjectId is the object to move.
-	ObjectId 	Identity
-	// ZoneId is the destination zone. Can be InventoryZone
-	ZoneId 		Identity
-}
-func (ObjectLocationEffect) isEffect() {}
-
 // Set object properties
 type SetObjectEffect struct {
 	// ObjectId is the object to affect.
@@ -127,16 +89,6 @@ type SetModeStateEffect struct {
 	Value string
 }
 func (SetModeStateEffect) isEffect() {}
-
-// Set a mode prompt
-// TODO: Remove This Thing
-type SetModePromptEffect struct {
-	// The mode to set
-	ModeId Identity
-	// The value to set
-	Value string
-}
-func (SetModePromptEffect) isEffect() {}
 
 // Set mode properties
 type SetModeEffect struct {

@@ -107,9 +107,9 @@ func planTakeEffects(ws WorldState, obj Object) []Effect {
 		return sayMessage(ws, MsgObjectNotCarriable)
 	}
 	return []Effect{
-		ObjectLocationEffect{
+		SetObjectEffect{
 			ObjectId: obj.id,
-			ZoneId: InventoryZoneId,
+			ZoneId: &InventoryZoneId,
 		},
 	}
 }
@@ -119,9 +119,9 @@ func planDropEffects(ws WorldState, obj Object) []Effect {
 		return sayMessage(ws, MsgObjectNotTaken)
 	}
 	return []Effect{
-		ObjectLocationEffect{
+		SetObjectEffect{
 			ObjectId: obj.id,
-			ZoneId: ws.currentZoneId,
+			ZoneId: &ws.currentZoneId,
 		},
 	}
 }
