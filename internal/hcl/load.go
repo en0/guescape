@@ -139,14 +139,6 @@ func loadEffect(b effectBlock) (effect, hcl.Diagnostics) {
 		var v setObjectEffectBlock
 		d := gohcl.DecodeBody(b.Body, nil, &v)
 		return v, d
-	case "object_targetable":
-		var v objectTargetableEffectBlock
-		d := gohcl.DecodeBody(b.Body, nil, &v)
-		return v, d
-	case "object_carriable":
-		var v objectCarriableEffectBlock
-		d := gohcl.DecodeBody(b.Body, nil, &v)
-		return v, d
 	case "add_flag":
 		var v addFlagEffectBlock
 		d := gohcl.DecodeBody(b.Body, nil, &v)
@@ -163,14 +155,6 @@ func loadEffect(b effectBlock) (effect, hcl.Diagnostics) {
 		var v currentZoneEffectBlock
 		d := gohcl.DecodeBody(b.Body, nil, &v)
 		return v, d
-	case "object_visible":
-		var v objectVisibleEffectBlock
-		d := gohcl.DecodeBody(b.Body, nil, &v)
-		return v, d
-	case "object_zone":
-		var v objectLocationEffectBlock
-		d := gohcl.DecodeBody(b.Body, nil, &v)
-		return v, d
 	case "activate_mode":
 		var v activateModeEffectBlock
 		d := gohcl.DecodeBody(b.Body, nil, &v)
@@ -185,10 +169,6 @@ func loadEffect(b effectBlock) (effect, hcl.Diagnostics) {
 		return v, d
 	case "set_mode":
 		var v setModeEffectBlock
-		d := gohcl.DecodeBody(b.Body, nil, &v)
-		return v, d
-	case "set_mode_prompt":
-		var v SetModePromptEffectBlock
 		d := gohcl.DecodeBody(b.Body, nil, &v)
 		return v, d
 	default:

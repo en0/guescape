@@ -126,78 +126,6 @@ func (e objectStateEffectBlock) toDomain() (game.Effect, error) {
 	}, errors.Join(errs...)
 }
 
-// objectVisibleEffectBlock
-
-type objectVisibleEffectBlock struct {
-	ObjectId	string	`hcl:"object_id"`
-	Visible		bool	`hcl:"value"`
-}
-
-func (objectVisibleEffectBlock) isEffect() { }
-
-func (e objectVisibleEffectBlock) toDomain() (game.Effect, error) {
-	id, err := game.NewIdentity(e.ObjectId)
-	return game.ObjectVisibleEffect{
-		ObjectId: id,
-		Visible: e.Visible,
-	}, err
-}
-
-// objectTargetableEffectBlock
-
-type objectTargetableEffectBlock struct {
-	ObjectId 	string	`hcl:"object_id"`
-	Targetable	bool	`hcl:"value"`
-}
-
-func (objectTargetableEffectBlock) isEffect() { }
-
-func (e objectTargetableEffectBlock) toDomain() (game.Effect, error) {
-	id, err := game.NewIdentity(e.ObjectId)
-	return game.ObjectTargetableEffect{
-		ObjectId: id,
-		Targetable: e.Targetable,
-	}, err
-}
-
-// objectCarriableEffectBlock
-
-type objectCarriableEffectBlock struct {
-	ObjectId 	string	`hcl:"object_id"`
-	Carriable	bool	`hcl:"value"`
-}
-
-func (objectCarriableEffectBlock) isEffect() { }
-
-func (e objectCarriableEffectBlock) toDomain() (game.Effect, error) {
-	id, err := game.NewIdentity(e.ObjectId)
-	return game.ObjectCarriableEffect{
-		ObjectId: id,
-		Carriable: e.Carriable,
-	}, err
-}
-
-// objectLocationEffectBlock
-
-type objectLocationEffectBlock struct {
-	ObjectId 	string	`hcl:"object_id"`
-	ZoneId 		string	`hcl:"zone_id"`
-}
-
-func (objectLocationEffectBlock) isEffect() {}
-
-func (e objectLocationEffectBlock) toDomain() (game.Effect, error) {
-	var errs []error
-	oid, err := game.NewIdentity(e.ObjectId)
-	if err != nil {errs = append(errs, err)}
-	zid, err := game.NewIdentity(e.ZoneId)
-	if err != nil {errs = append(errs, err)}
-	return game.ObjectLocationEffect{
-		ObjectId: oid,
-		ZoneId: zid,
-	}, errors.Join(errs...)
-}
-
 // endGameEffectBlock
 
 type endGameEffectBlock struct {
@@ -286,25 +214,4 @@ func (e setModeEffectBlock) toDomain() (game.Effect, error) {
 		eff.Prompt = e.Prompt
 	}
 	return eff, errors.Join(errs...)
-}
-
-// SetModePromptEffectBlock
-
-type SetModePromptEffectBlock struct {
-	ModeId 	string	`hcl:"mode_id"`
-	Prompt 	string	`hcl:"prompt"`
-}
-
-func (SetModePromptEffectBlock) isEffect() {}
-
-func (e SetModePromptEffectBlock) toDomain() (game.Effect, error) {
-	var errs []error
-	mid, err := game.NewIdentity(e.ModeId)
-	if err != nil {
-		errs = append(errs, err)
-	}
-	return game.SetModePromptEffect{
-		ModeId: mid,
-		Value: e.Prompt,
-	}, errors.Join(errs...)
 }

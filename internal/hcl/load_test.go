@@ -62,10 +62,6 @@ func TestDecodeWorld(t *testing.T) {
 							effect "say" {
 								text = "say-one"
 							}
-							effect "object_carriable" {
-								object_id = "object-one"
-								value = true
-							}
 							effect "set_object" {
 								object_id = "object-one"
 								carriable = true
@@ -110,7 +106,6 @@ func TestDecodeWorld(t *testing.T) {
 								testRuleBlock(t,
 									withRuleEffects(t,
 										sayEffectBlock{"say-one"},
-										objectCarriableEffectBlock{ObjectId: "object-one", Carriable: true},
 										setObjectEffectBlock{ObjectId: "object-one", Carriable: new(true)},
 										setObjectEffectBlock{
 											ObjectId: "object-one",
